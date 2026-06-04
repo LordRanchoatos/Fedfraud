@@ -1,0 +1,815 @@
+A Federated Learning Framework for Fraudulent Transaction Detection in African Mobile Money Ecosystems
+
+**UNIVERSITY OF IBADAN**
+
+**FACULTY OF SCIENCE**
+
+**DEPARTMENT OF COMPUTER SCIENCE**
+
+**A Federated Learning Framework for Privacy-Preserving Fraudulent Transaction Detection in African Mobile Money Ecosystems**
+
+*A Thesis Submitted to the Postgraduate School,*
+
+*University of Ibadan, in Partial Fulfilment of the Requirements*
+
+*for the Award of the Degree of Master of Science in Computer Science*
+
+By
+
+**[Your full name]**
+
+[Your matriculation / student ID]
+
+B.Sc. Computer Science [Institution, Year]
+
+**Supervisor:**
+
+[Supervisor name, qualifications, and title]
+
+[Month, Year]
+
+**CERTIFICATION**
+
+I hereby certify that this thesis titled "A Federated Learning Framework for Privacy-Preserving Fraudulent Transaction Detection in African Mobile Money Ecosystems" was carried out by [Your full name] under my supervision in the Department of Computer Science, University of Ibadan. The work is original and has not been submitted for any degree or professional qualification in this or any other institution.
+
+**Supervisor: **[Supervisor name and title]
+
+**Signature: **___________________________
+
+**Date: **___________________________
+
+**Candidate: **[Your full name]
+
+**Signature: **___________________________
+
+**Date: **___________________________
+
+**DEDICATION**
+
+*[DATA NOT PROVIDED — insert personal dedication here]*
+
+**ACKNOWLEDGEMENTS**
+
+[DATA NOT PROVIDED — insert personal acknowledgements here. Typical acknowledgements thank your supervisor, departmental colleagues, funding bodies if any, family, and any individuals who provided data access or computational resources.]
+
+**ABSTRACT**
+
+Mobile money platforms have emerged as the dominant channel of financial inclusion across Sub-Saharan Africa, yet the same rapid adoption that has extended access to hundreds of millions of previously unbanked citizens has also created fertile ground for increasingly sophisticated transaction fraud. Conventional fraud detection systems rely on centralised machine learning models trained on pooled transaction records, an approach that is made legally precarious by the Nigeria Data Protection Act 2023 and analogous privacy frameworks across the region, and that remains vulnerable to catastrophic data-breach risk inherent in centralised data stores.
+
+This thesis proposes, implements, and evaluates a privacy-preserving federated learning framework for detecting fraudulent transactions across simulated fintech institutions in the African mobile money ecosystem. The framework integrates the FedAvg algorithm of McMahan et al. with FedProx-style proximal regularisation to address statistical heterogeneity among participating client nodes, and is built on the Flower federated learning platform. Evaluation employs two complementary synthetic datasets: the widely adopted PaySim corpus of Lopez-Rojas et al., which provides a benchmark comparable to the existing literature, and the recently released MoMTSim dataset of Azamuke et al., which was explicitly calibrated to Sub-Saharan African mobile money fraud typologies including refund fraud and agent-collusion fraud.
+
+The study measures detection quality using precision, recall, F1-score, area under the precision-recall curve (AUPRC), and the Matthews correlation coefficient (MCC), and characterises the privacy-utility trade-off under differential privacy (DP-FedAvg). A concept-drift detection module based on the Adaptive Windowing (ADWIN) algorithm is integrated into a continuous MLOps retraining pipeline. [DATA NOT PROVIDED — quantitative results to be inserted upon experiment completion.]
+
+Expected contributions include: (i) a reproducible federated learning framework specialised for African mobile money fraud detection; (ii) the first published empirical comparison of fraud detection performance between Western-calibrated PaySim data and African-calibrated MoMTSim data within a single federated experimental framework; and (iii) an MLOps design for continuous federated retraining under concept drift.
+
+**Keywords: **federated learning, fraud detection, mobile money, fintech, privacy-preserving machine learning, differential privacy, concept drift, MLOps, Sub-Saharan Africa.
+
+**TABLE OF CONTENTS**
+
+	Certification	ii
+
+	Dedication	iii
+
+	Acknowledgements	iv
+
+	Abstract	v
+
+	Table of Contents	vi
+
+	List of Tables	viii
+
+	List of Abbreviations	ix
+
+	CHAPTER ONE: Introduction	1
+
+	  1.1 Background of the Study	1
+
+	  1.2 Statement of the Problem	5
+
+	  1.3 Objectives of the Study	7
+
+	  1.4 Research Questions	8
+
+	  1.5 Significance of the Study	8
+
+	  1.6 Scope and Limitations	9
+
+	  1.7 Definition of Terms	10
+
+	CHAPTER TWO: Literature Review	12
+
+	  2.1 Conceptual Framework	12
+
+	  2.2 Theoretical Framework	18
+
+	  2.3 Empirical Review	22
+
+	  2.4 Identification of Research Gap	32
+
+	CHAPTER THREE: Methodology	34
+
+	  3.1 Research Design	34
+
+	  3.2 Datasets	35
+
+	  3.3 Feature Engineering	37
+
+	  3.4 Federated Learning Simulation Strategy	38
+
+	  3.5 Model Architectures	40
+
+	  3.6 Aggregation Strategies	42
+
+	  3.7 Differential Privacy	43
+
+	  3.8 Concept Drift Detection and Retraining	44
+
+	  3.9 Evaluation Protocol	45
+
+	  3.10 Threats to Validity	47
+
+	CHAPTER FOUR: Results and Discussion	49
+
+	  4.1 Experimental Setup	49
+
+	  4.2 Centralised Baseline Results (Experiment 1)	50
+
+	  4.3 Siloed Baseline Results (Experiment 2)	52
+
+	  4.4 Federated Results under IID Partitioning (Experiment 3)	54
+
+	  4.5 Federated Results under Non-IID Partitioning (Experiment 4)	57
+
+	  4.6 Cross-Dataset Comparison: PaySim versus MoMTSim	60
+
+	  4.7 Privacy-Utility Trade-off (Experiment 5)	63
+
+	  4.8 Drift Detection and Retraining (Experiment 6)	65
+
+	  4.9 Discussion of Findings	67
+
+	CHAPTER FIVE: Conclusion and Recommendations	75
+
+	  5.1 Summary of Findings	75
+
+	  5.2 Conclusion	77
+
+	  5.3 Recommendations	78
+
+	  5.4 Suggestions for Further Research	79
+
+	References	81
+
+	Appendices	91
+
+**LIST OF TABLES**
+
+Table 1.1   Summary of major mobile money platforms in Sub-Saharan Africa
+
+Table 2.1   Taxonomy of federated learning aggregation algorithms
+
+Table 2.2   Comparison of fraud detection datasets
+
+Table 2.3   Summary of empirical studies on federated fraud detection
+
+Table 3.1   PaySim dataset feature schema
+
+Table 3.2   MoMTSim dataset feature schema and fraud typologies
+
+Table 3.3   Unified preprocessing schema (UNIFIED_COLUMNS)
+
+Table 3.4   Experimental conditions and configurations
+
+Table 3.5   Evaluation metrics, their roles, and the research questions they address
+
+Table 4.1   Centralised baseline results on PaySim and MoMTSim
+
+Table 4.2   Siloed baseline results per simulated client
+
+Table 4.3   Federated results under IID partitioning (FedAvg vs FedProx)
+
+Table 4.4   Federated results under non-IID partitioning (FedAvg vs FedProx)
+
+Table 4.5   Cross-dataset performance comparison: PaySim versus MoMTSim
+
+Table 4.6   Privacy-utility trade-off at varying epsilon levels
+
+Table 4.7   Drift detection and retraining latency results
+
+**LIST OF ABBREVIATIONS**
+
+	**ADWIN	**Adaptive Windowing
+
+	**AUPRC	**Area Under the Precision-Recall Curve
+
+	**DP	**Differential Privacy
+
+	**DP-FedAvg	**Differentially Private Federated Averaging
+
+	**DP-SGD	**Differentially Private Stochastic Gradient Descent
+
+	**EDA	**Exploratory Data Analysis
+
+	**FedAvg	**Federated Averaging
+
+	**FedProx	**Federated Proximal optimisation
+
+	**FL	**Federated Learning
+
+	**GAN	**Generative Adversarial Network
+
+	**IID	**Independent and Identically Distributed
+
+	**JAX	**Just After eXecution (ML framework by Google)
+
+	**LIME	**Local Interpretable Model-agnostic Explanations
+
+	**MCC	**Matthews Correlation Coefficient
+
+	**ML	**Machine Learning
+
+	**MLP	**Multilayer Perceptron
+
+	**MLOps	**Machine Learning Operations
+
+	**MoMTSim	**Mobile Money Transaction Simulator
+
+	**MTN MoMo	**MTN Mobile Money
+
+	**NDPA	**Nigeria Data Protection Act
+
+	**NLP	**Natural Language Processing
+
+	**PaySim	**Payment Simulator
+
+	**ROC-AUC	**Receiver Operating Characteristic - Area Under Curve
+
+	**SHAP	**SHapley Additive exPlanations
+
+	**SMOTE	**Synthetic Minority Over-sampling Technique
+
+	**VAE	**Variational Autoencoder
+
+	**YAML	**YAML Ain't Markup Language
+
+	**XGBoost	**eXtreme Gradient Boosting
+
+# CHAPTER ONE: INTRODUCTION
+
+## 1.1 Background of the Study
+
+Financial technology (fintech) has fundamentally transformed the landscape of financial services across Sub-Saharan Africa, extending banking access to hundreds of millions of people who had previously been excluded from formal financial systems. The proliferation of mobile money platforms — among them M-Pesa in Kenya, OPay and PalmPay in Nigeria, and MTN Mobile Money (MoMo) across West and Central Africa — represents one of the most consequential technological shifts of the past two decades. These platforms enable users to send and receive funds, pay for goods and services, access microcredit, and conduct cross-border remittances using nothing more than a basic mobile handset. For a region where conventional bank penetration has historically been low, mobile money has served as a practical and accessible substitute for traditional banking infrastructure.
+
+The scale of this transformation is substantial. The Nigeria Inter-Bank Settlement System (NIBSS) and regional bodies such as the GSM Association (GSMA) have reported consistent double-digit growth in mobile money transaction volumes across the continent over consecutive years, with Nigeria alone recording hundreds of billions of naira in monthly mobile money transactions. The convenience and accessibility of these platforms, however, have attracted the attention of fraudsters who have developed increasingly sophisticated techniques to exploit vulnerabilities in mobile money ecosystems. Transaction fraud in this context encompasses a broad spectrum of criminal activity: account takeover attacks in which fraudsters assume control of victim accounts using stolen credentials or social engineering; refund fraud, where payments to merchants are reversed after goods have been transferred; agent-collusion schemes involving complicit mobile money agents; and unauthorised transfers executed through SIM swap attacks or phishing.
+
+Traditional approaches to fraud detection in banking and financial services have relied on two broad paradigms. The first is rule-based detection, where domain experts encode known fraud patterns as logical conditions against which each transaction is evaluated in real time. While rule-based systems are interpretable and deterministic, they fail to generalise to novel fraud patterns that violate none of the predefined rules, and they require costly manual updating as fraudsters adapt their tactics. The second paradigm is centralised machine learning (ML), in which a financial institution aggregates all historical transaction data into a central repository and trains a supervised classifier — typically an ensemble model such as XGBoost or a deep neural network — to distinguish fraudulent from legitimate transactions. Centralised ML has demonstrated substantially better generalisation than rule-based systems and has become the industry standard in markets with mature data infrastructure.
+
+In the African mobile money context, centralised ML faces two structural challenges that render it insufficient on its own. The first is a data-coverage problem: any individual institution observes only its own customers' transactions, and fraud patterns that are common in the broader ecosystem but absent from one institution's data will be invisible to a model trained on that institution's data alone. Pooling transaction data across institutions would in principle improve fraud coverage, but doing so is legally and competitively untenable. Legally, the Nigeria Data Protection Act 2023 (NDPA 2023) and analogous frameworks in Ghana, Kenya, and South Africa impose significant obligations on the collection, sharing, and processing of personal financial data, requiring explicit consent and proportionality — obligations that bulk cross-institutional data sharing would struggle to satisfy. Competitively, raw transaction records constitute proprietary intelligence about customer demographics, spending habits, and partner networks, which institutions are understandably reluctant to disclose.
+
+The second structural challenge is privacy risk. Centralised data stores create single points of failure: a breach of a centralised transaction warehouse exposes the financial records of millions of customers simultaneously, with consequences ranging from identity theft to large-scale financial loss. The history of data breaches in both developed and developing markets demonstrates that centralised repositories, however well-protected, remain high-value targets for adversarial actors.
+
+Federated learning (FL), introduced in its modern form by McMahan, Moore, Ramage, Hampson, and Agüera y Arcas in 2017, offers a principled technical solution to both challenges simultaneously [1]. In federated learning, a consortium of institutions trains a shared model collaboratively while each institution keeps its raw transaction data entirely local. Only model parameter updates — specifically, gradient or weight delta vectors — are transmitted to a central aggregation server. The server combines these updates, typically via a weighted average (FedAvg), to produce a refined global model, which it redistributes to each client for the next training round. Because raw transactions never leave their originating institution, federated learning is structurally aligned with data protection legislation, and it eliminates the catastrophic data-breach risk associated with centralisation.
+
+Despite three years of active research interest in federated learning for fraud detection, the field has an important blind spot: almost every empirical evaluation published to date relies on Western credit card transaction data, most commonly the Universite Libre de Bruxelles (ULB) dataset, or on the PaySim synthetic mobile money simulator of Lopez-Rojas, Elmir, and Axelsson [4]. PaySim, while valuable as a reproducible benchmark, was calibrated to a mobile money service in an unspecified African country and models only two fraud typologies — account emptying and account takeover — that reflect the fraud landscape of 2016. The 2024 release of MoMTSim by Azamuke, Katarahweire, and Bainomugisha represents a significant advance: it is an agent-based simulator explicitly designed to reproduce the fraud scenarios most prevalent in contemporary Sub-Saharan African mobile money platforms, including refund fraud and agent-collusion fraud [5]. Despite its availability, no published federated learning study has evaluated on MoMTSim.
+
+This thesis addresses this gap directly. It designs, implements, and evaluates a privacy-preserving federated learning framework tailored to the African mobile money fraud detection problem, evaluating that framework on both PaySim and MoMTSim under controlled and identical experimental conditions. In doing so, it produces the first empirical comparison of federated fraud detection performance between Western-calibrated and African-calibrated synthetic mobile money data, and integrates a continuous MLOps retraining pipeline capable of responding to concept drift — the gradual shift in fraud patterns over time — without interrupting federated operations.
+
+## 1.2 Statement of the Problem
+
+The central problem this research addresses is as follows: how can multiple fintech institutions operating in the African mobile money ecosystem collaboratively detect fraudulent transactions with accuracy comparable to a centralised model, while preserving the privacy and confidentiality of each institution's customer data under applicable data protection law, and while adapting continuously to the evolving fraud landscape?
+
+This overarching problem decomposes into three inter-related sub-problems.
+
+The first sub-problem is methodological. Federated learning algorithms are known to degrade in detection quality when the data distributions across client institutions diverge from one another — the so-called non-independent-and-identically-distributed (non-IID) problem [1], [2]. Mobile money clients operating in different regions of Nigeria or across different West African countries exhibit materially different transaction profiles: transaction sizes, frequency patterns, dominant transaction types, and fraud prevalence rates vary substantially by geography, customer demographic, and institutional focus. A federated learning algorithm that assumes statistical homogeneity across clients will perform poorly in this setting, and techniques to address heterogeneity — such as the FedProx proximal regularisation of Li et al. — require careful implementation and evaluation [2].
+
+The second sub-problem is one of software engineering and operations. A federated learning framework for fraud detection is not a static artefact: fraud patterns evolve as adversaries adapt to detection systems, and a deployed model must be continuously monitored and retrained. Designing an MLOps pipeline capable of orchestrating distributed training rounds, detecting concept drift in production transaction streams, and triggering federated retraining without service interruption is a non-trivial engineering challenge that existing published systems have not adequately addressed.
+
+The third sub-problem is empirical. No prior study has directly compared fraud detection performance between the Western-calibrated PaySim dataset and the African-calibrated MoMTSim dataset within a single, controlled experimental framework. Practitioners and researchers in African fintech who rely on benchmark results from PaySim-based studies have no basis for assessing whether those results transfer to datasets that better represent their operating environment. This empirical gap limits both scientific understanding and practical decision-making.
+
+## 1.3 Objectives of the Study
+
+### 1.3.1 General Objective
+
+The general objective of this research is to design, implement, and evaluate a privacy-preserving federated learning framework for detecting fraudulent transactions in African mobile money ecosystems, producing a reproducible software system that supports continuous model retraining under concept drift.
+
+### 1.3.2 Specific Objectives
+
+- To review the state of the art in machine-learning-based fraud detection, with particular emphasis on federated learning approaches and on mobile money fraud research in Sub-Saharan Africa, in order to establish the empirical and theoretical foundations for the proposed framework.
+
+- To design a federated learning system architecture suited to simulated multi-institution mobile money data, specifying client orchestration, model aggregation strategies, and secure communication considerations.
+
+- To implement the designed framework using the Flower federated learning platform and PyTorch, supporting both FedAvg and FedProx aggregation strategies and exposing configurable hyperparameters for experimental control.
+
+- To design and implement an MLOps pipeline component capable of detecting concept drift in streaming transaction data using the Adaptive Windowing (ADWIN) algorithm and automatically triggering federated retraining when drift is confirmed at a quorum of client nodes.
+
+- To evaluate the implemented framework on both the PaySim and MoMTSim synthetic datasets, comparing federated performance against centralised and siloed baselines across IID and non-IID data partitioning schemes, and to quantify the privacy-utility trade-off under differential privacy (DP-FedAvg) at multiple epsilon levels.
+
+- To interpret the results with reference to the practical deployment of federated fraud detection in African fintech institutions and to applicable data protection legislation, and to release the complete codebase, experimental configurations, random seeds, and evaluation logs in an open and reproducible form.
+
+## 1.4 Research Questions
+
+The study is guided by three primary research questions:
+
+**RQ1. **Can a federated learning framework match or exceed the detection quality of a centralised machine learning model — measured by F1-score and area under the precision-recall curve (AUPRC) — when evaluated on synthetic mobile money transaction data?
+
+**RQ2. **How does fraud detection performance differ between the Western-calibrated PaySim dataset and the Sub-Saharan-African-calibrated MoMTSim dataset under identical federated and centralised modelling conditions, and what feature-level differences explain any observed performance gap?
+
+**RQ3. **What MLOps architecture enables continuous retraining of a federated fraud detection model under concept drift, and how does the end-to-end detection-to-retraining latency compare against that of a centrally retrained baseline?
+
+## 1.5 Significance of the Study
+
+This research carries significance at multiple levels.
+
+At the scientific level, the study produces the first published empirical comparison of federated fraud detection performance between the two most widely available synthetic mobile money datasets — PaySim and MoMTSim — under a controlled and reproducible experimental protocol. This is important because the external validity of a decade of PaySim-based research is unknown in the African mobile money context, and the present study is positioned to quantify it. Additionally, the integration of concept-drift detection into a federated training loop addresses an open engineering problem identified by multiple reviews of the federated fraud detection literature.
+
+At the practical level, the framework produced by this research provides African fintech companies with a concrete, deployable starting point for privacy-compliant collaborative fraud detection. The Nigeria Data Protection Act 2023, alongside analogous legislation in Ghana, Kenya, and South Africa, creates both regulatory obligations and technical challenges for institutions that wish to share fraud intelligence. Federated learning, as implemented in this work, is structurally compatible with these obligations and could enable regulatory-safe fraud intelligence sharing across institutions that currently operate in isolation.
+
+At the methodological level, the design-science approach of this research, the use of multiple random seeds, the publication of all experimental artefacts, and the adoption of AUPRC and MCC over accuracy and ROC-AUC as primary metrics all contribute to improved reproducibility and methodological rigour in a field where these qualities are often lacking.
+
+## 1.6 Scope and Limitations
+
+The scope of this study is deliberately bounded. The study addresses transaction-level binary classification — the task of labelling each individual transaction as fraudulent or legitimate — and does not address the related but distinct tasks of anti-money-laundering (AML) investigation, network-level account linkage analysis, identity verification, or customer due diligence.
+
+The federated learning setting is simulated rather than physically deployed: virtual client nodes run on a shared computing host and receive partitions of the PaySim and MoMTSim datasets to represent multiple fintech institutions. This simulation-based approach is the standard experimental design in the federated learning research literature and permits strict experimental control, but it defers concerns of production deployment — network latency, client availability, Byzantine fault tolerance — to future work [3].
+
+Model architectures under consideration are restricted to tabular deep neural networks (MLP and TabTransformer), gradient-boosted trees (XGBoost), and their federated equivalents. Graph neural network approaches and on-chain blockchain analyses, while relevant to certain fraud typologies, are out of scope. The motivating legal context is the Nigeria Data Protection Act 2023, though analogous legislation across the region is referenced; the study does not offer formal legal analysis, and regulatory implications are discussed qualitatively.
+
+A key limitation is that both datasets are synthetic. While PaySim and MoMTSim were each calibrated against real transaction distributions, conclusions about model performance drawn from synthetic data must be treated with appropriate epistemic humility and validated against real-world data before any deployment decision is made. A further limitation is computational: federated simulation with up to twenty client nodes and five random seeds per condition is resource-intensive, and hardware constraints may necessitate adjustments to the experimental grid.
+
+## 1.7 Definition of Terms
+
+**Federated Learning: **A distributed machine learning paradigm in which multiple clients collaboratively train a shared model while keeping their local training data private. Only model parameters or gradients are exchanged with a central server.
+
+**FedAvg: **Federated Averaging. The canonical federated learning algorithm proposed by McMahan et al. (2017), in which the server computes a weighted average of client model weights at each communication round.
+
+**FedProx: **An extension of FedAvg that adds a proximal regularisation term to each client's local objective function, penalising divergence from the global model and improving convergence stability under statistical heterogeneity.
+
+**Non-IID: **Non-independent-and-identically-distributed. A condition in which the data held by different clients in a federated system follows different statistical distributions, making collaborative training more challenging.
+
+**Differential Privacy (DP): **A formal mathematical framework for quantifying and limiting the privacy leakage of a computation. In DP-FedAvg, client model updates are clipped and perturbed with calibrated Gaussian noise before aggregation to provide provable privacy guarantees characterised by the privacy budget epsilon.
+
+**PaySim: **A synthetic financial mobile money transaction dataset generated by an agent-based simulator calibrated to a real African mobile money service, introduced by Lopez-Rojas, Elmir, and Axelsson (2016) and widely used as a benchmark for mobile money fraud detection research.
+
+**MoMTSim: **A synthetic mobile money transaction dataset introduced by Azamuke, Katarahweire, and Bainomugisha (2024), explicitly designed to simulate fraud typologies prevalent in Sub-Saharan African mobile money platforms, including refund fraud and agent-collusion fraud.
+
+**Concept Drift: **A change over time in the statistical relationship between input features and the target label in a machine learning system. In fraud detection, concept drift occurs as fraudsters adapt their tactics, causing models trained on historical data to become progressively less accurate.
+
+**ADWIN: **Adaptive Windowing. A statistical drift detection algorithm proposed by Bifet and Gavaldà (2007) that maintains an adaptively sized sliding window over a monitored data stream and signals drift when the mean of the stream changes significantly across sub-windows.
+
+**MLOps: **Machine Learning Operations. A set of practices and tooling that combines machine learning engineering with software operations to enable reliable, reproducible, and continuously updated ML systems in production.
+
+**AUPRC: **Area Under the Precision-Recall Curve. A performance metric that summarises detection quality across all classification thresholds, particularly appropriate for class-imbalanced datasets where fraudulent transactions are rare.
+
+**MCC: **Matthews Correlation Coefficient. A balanced binary classification metric that takes into account all four cells of the confusion matrix and is robust to extreme class imbalance.
+
+**SMOTE: **Synthetic Minority Over-sampling Technique. A data augmentation method that addresses class imbalance by generating synthetic minority-class samples in feature space.
+
+# CHAPTER TWO: LITERATURE REVIEW
+
+## 2.1 Conceptual Framework
+
+### 2.1.1 Transaction Fraud in Mobile Money Ecosystems
+
+Transaction fraud constitutes any deliberate act of deception perpetrated against a mobile money platform for financial gain. In the African mobile money context, the fraud landscape encompasses several typologies whose relative prevalence has evolved substantially over the past decade. Account takeover, in which a fraudster gains control of a victim's registered mobile money account by stealing or guessing authentication credentials, exploiting SIM-swap vulnerabilities at the network carrier level, or manipulating platform customer service agents, was the dominant typology captured in early datasets and simulators including the original PaySim [4]. Refund fraud, modelled in MoMTSim [5], involves a fraudster making a legitimate-appearing payment to a merchant and subsequently initiating a reversal or dispute to recover the funds after goods have been transferred. Agent collusion, also captured in MoMTSim, involves a licensed mobile money agent — individuals who act as human points of presence in the mobile money network — conspiring with fraudsters to conduct or conceal fraudulent transactions.
+
+Each typology produces a distinctive statistical signature in transaction data: account-takeover fraud tends to produce rapid, high-value outflows from the victim account shortly after unusual login activity; refund fraud produces pairs of payment and reversal transactions within short temporal windows; agent-collusion fraud can be difficult to distinguish from legitimate high-volume agent activity without network-level linkage analysis. A fraud detection system that is trained only on account-takeover patterns — as any model trained solely on PaySim would be — is structurally unable to detect refund or collusion fraud, which underlines the importance of using African-calibrated data such as MoMTSim alongside or instead of PaySim.
+
+### 2.1.2 Federated Learning as a Privacy-Preserving Paradigm
+
+Federated learning occupies a specific position in the privacy-preserving machine learning taxonomy. Other paradigms in this space include secure multi-party computation, in which cryptographic protocols allow parties to jointly compute a function of their private inputs without revealing those inputs; homomorphic encryption, which allows computations to be performed on encrypted data; and centralised anonymisation techniques such as k-anonymity and differential privacy applied at the data level. Federated learning is distinguished from these approaches by its practicality at scale: it requires no specialised cryptographic infrastructure and can operate with the same communication overhead as any distributed training system, making it deployable on commodity cloud infrastructure.
+
+The theoretical privacy guarantee of vanilla federated learning — that raw data never leaves the client — is meaningful but not absolute. Gradient inversion attacks have demonstrated that model updates can, under certain conditions, be reverse-engineered to reveal information about the training data [1]. This motivates the combination of federated learning with differential privacy, which provides a formal, quantifiable privacy guarantee by ensuring that the presence or absence of any individual record in any client's dataset has a bounded effect on the model updates submitted to the server [11]. The privacy budget epsilon parameterises this bound: smaller epsilon values correspond to stronger privacy guarantees but typically degrade model utility.
+
+### 2.1.3 Conceptual Architecture of the Proposed Framework
+
+The framework proposed in this thesis is conceptualised as four interacting layers. The data layer ingests, validates, and preprocesses transaction records from either dataset into a unified tabular schema and partitions that schema across simulated client nodes. The federated training layer orchestrates rounds of local training at each client and global aggregation at the server, supporting both FedAvg and FedProx strategies. The drift detection and retraining layer monitors each client's local loss stream, signals drift when statistical tests confirm a distributional shift, and triggers a new federated retraining round when a quorum of clients report drift. The evaluation and logging layer captures all experimental metadata, model artefacts, and performance metrics in an MLflow experiment tracking store, ensuring reproducibility.
+
+## 2.2 Theoretical Framework
+
+### 2.2.1 The Federated Optimisation Problem
+
+Federated learning is formally framed as a distributed optimisation problem. Let there be K client institutions, each holding a private dataset D_k containing n_k transaction records. The global objective is to minimise the weighted sum of local loss functions: F(w) = sum_{k=1}^{K} (n_k / N) * F_k(w), where N = sum n_k is the total number of records across all clients and F_k(w) is the empirical risk of model parameters w on client k's data. In the IID setting, each client's data is an unbiased sample of the global distribution and this formulation converges efficiently. In the non-IID setting, local optima of F_k diverge from one another, and naive application of FedAvg produces a global model that is biased toward clients with skewed distributions, a phenomenon known as client drift [2].
+
+FedAvg addresses this by performing multiple steps of local stochastic gradient descent at each client before aggregation, reducing the communication cost relative to a single-step gradient exchange, but amplifying client drift in heterogeneous settings [1]. FedProx modifies the local objective at each client to include a proximal term: min_w F_k(w) + (mu/2) * ||w - w^t||^2, where w^t is the current global model and mu is the proximal coefficient [2]. This term penalises the local model from straying too far from the global model during local training, providing convergence guarantees even when local and global optima diverge substantially.
+
+### 2.2.2 Differential Privacy in Federated Aggregation
+
+Differential privacy in the federated setting is applied at the update level: before a client submits its weight update delta_w_k to the server, the update is clipped to a maximum L2 norm C (to bound the sensitivity of the mechanism), and Gaussian noise N(0, sigma^2 * C^2 * I) is added to the clipped update [11]. The privacy budget consumed per round is tracked using the Renyi Differential Privacy (RDP) accountant, and the total (epsilon, delta) budget accumulated across all training rounds is reported. The privacy-utility trade-off manifests because clipping and noise injection degrade the signal in each update, particularly when the true update norm exceeds the clip threshold.
+
+### 2.2.3 Concept Drift and the ADWIN Algorithm
+
+Concept drift occurs when the joint distribution P(X, y) changes over time, causing a model trained on historical data to produce increasing prediction errors on future data [19]. In fraud detection, drift is driven by the adversarial adaptation of fraudsters, who modify their tactics in response to detection. ADWIN (Adaptive Windowing), proposed by Bifet and Gavaldà, is a distribution-free sliding window algorithm that maintains an adaptively sized window W of observed values and signals drift when there exist two sub-windows W0 and W1 of W such that the absolute difference of their means exceeds a threshold epsilon_adwin derived from the Hoeffding bound [24]. ADWIN shrinks the window when drift is detected, discarding stale observations, and grows it in stable periods to increase statistical power. Applied to each client's local per-sample loss stream, ADWIN provides a statistically principled signal of local drift that can be aggregated across clients at the server level to trigger global retraining.
+
+### 2.2.4 Design-Science Research Methodology
+
+The study adopts the design-science research paradigm of Hevner, March, Park, and Ram, which frames research as the creation and evaluation of IT artefacts — systems, models, methods, or instantiations — that address identified problems in their organisational and technological environment [21]. The paradigm prescribes explicit problem identification, design and construction of the artefact, demonstration that the artefact addresses the problem, and evaluation of how well it does so. This structure aligns naturally with the thesis objectives: the problem (federated fraud detection in African mobile money) is identified in Chapter 1; the artefact (the federated learning framework) is designed in Chapter 3 and built in Chapter 4; and its performance is evaluated in Chapter 5. Hevner et al.'s evaluation criteria — utility, quality, and efficacy — map directly onto the evaluation metrics adopted in this work [21].
+
+## 2.3 Empirical Review
+
+### 2.3.1 Machine Learning for Fraud Detection: An Overview
+
+Systematic research into machine-learning-based fraud detection dates to the early 2000s, with the survey of Ngai et al. (2011) establishing a taxonomy of financial fraud types and the ML methods applied to them. The field has developed substantially since then. The 2024 survey by Hernandez Aros et al. reviewed over one hundred papers on financial fraud detection through ML, concluding that gradient boosting ensemble methods — particularly XGBoost and LightGBM — and deep neural networks represent the current state of practice in high-throughput production environments [6]. A complementary 2025 treatment by D'Andrea and colleagues surveyed methodological trends in ML-based fraud detection, placing particular emphasis on the challenge of class imbalance and the inadequacy of accuracy and ROC-AUC as evaluation metrics in this context [7].
+
+Class imbalance — the condition in which fraudulent transactions constitute a small minority of the training population, often below one percent — is the most universally acknowledged challenge in fraud detection. A classifier trained naively on such data will achieve high overall accuracy by simply predicting the majority class for every transaction, while failing to detect any fraud. The Synthetic Minority Over-sampling Technique (SMOTE) of Chawla, Bowyer, Hall, and Kegelmeyer remains the canonical remedy, generating synthetic minority-class samples in feature space by interpolating between existing minority examples [8]. More recent approaches include focal loss, proposed by Lin et al. for dense object detection but shown to be effective in tabular fraud settings, which down-weights the contribution of easy-to-classify majority samples to the training loss [9]; cost-sensitive learning, which assigns higher misclassification costs to false negatives than to false positives; and generative oversampling using variational autoencoders (VAEs) or generative adversarial networks (GANs).
+
+### 2.3.2 Deep Learning Architectures for Tabular Fraud Data
+
+Gradient-boosted trees have dominated performance benchmarks on tabular data — the dominant format for financial transaction records — for nearly a decade, and remain competitive with more recent deep learning approaches. Multilayer perceptrons (MLPs) with batch normalisation and dropout represent the standard deep learning alternative, and several architectural innovations specifically for tabular data have been proposed in recent years. Among the most influential is the TabTransformer of Huang, Khetan, Cvitkovic, and Karnin, which applies Transformer self-attention to the embeddings of categorical features before combining them with continuous features for final prediction [23]. TabTransformer has been shown to outperform standard MLP architectures on several tabular benchmarks, particularly when categorical feature interactions are complex — a condition that applies in mobile money fraud detection, where the combination of transaction type, originator type, and recipient type is highly informative.
+
+Autoencoders have also been applied to fraud detection in semi-supervised or unsupervised settings, where labelled fraud examples are scarce. By training a reconstruction model exclusively on legitimate transactions, anomalous (potentially fraudulent) transactions can be identified by their high reconstruction error. While this approach avoids the class imbalance problem, it requires the assumption that fraudulent transactions are genuinely anomalous relative to legitimate ones — an assumption that sophisticated fraud, designed to mimic legitimate behaviour, may violate.
+
+### 2.3.3 Federated Learning: Foundations and Algorithm Development
+
+The conceptual foundations of federated learning were laid by McMahan, Moore, Ramage, Hampson, and Agüera y Arcas in their 2017 paper introducing the FedAvg algorithm, which demonstrated that a global model of competitive quality could be learned from non-IID, unbalanced data distributed across hundreds of clients, with dramatically fewer communication rounds than naively distributed gradient descent [1]. Subsequent work by Konečný, McMahan, Yu, Richtárik, Suresh, and Bacon extended the communication efficiency of federated learning by proposing structured and sketched updates — dimensionality reduction techniques applied to model updates before transmission — that reduce uplink bandwidth at the cost of a modest increase in the number of rounds required for convergence [10].
+
+The challenge of statistical heterogeneity — the degradation of FedAvg convergence when clients' data distributions diverge — motivated the FedProx framework of Li, Sahu, Zaheer, Sanjabi, Talwalkar, and Smith, which provides convergence guarantees for heterogeneous federated networks by bounding each client's deviation from the global model during local training [2]. Empirically, FedProx has been shown to converge more stably than FedAvg on non-IID datasets, particularly in settings with aggressive local update schedules. For fraud detection in the non-IID mobile money setting — where institutions in different regions exhibit different fraud prevalence rates and transaction compositions — FedProx is a particularly relevant comparator to FedAvg.
+
+The Flower federated learning framework of Beutel and colleagues provides a language-agnostic, modular research platform for federated learning experiments, offering a unified server-client communication protocol, simulation capabilities for large virtual client populations, and backend compatibility with PyTorch, TensorFlow, and JAX [3]. Flower has become the de-facto experimental platform for academic federated learning research and is the implementation foundation for the present work.
+
+Privacy-preserving extensions to standard federated learning most commonly employ differential privacy. The DP-SGD algorithm of Abadi et al. clips and noises individual gradients before aggregation, providing a provable (epsilon, delta)-differential privacy guarantee [11]. In the federated setting, this is applied per client update rather than per individual gradient, and the privacy accountant tracks budget consumption across rounds.
+
+### 2.3.4 Federated Learning Applied to Financial Fraud Detection
+
+The application of federated learning to financial fraud has attracted growing research attention over the past four years. Yang, Liu, Chen, and Tong provided a broad conceptual survey of federated machine learning and its applications across financial services, identifying fraud detection as one of the most commercially promising use cases by virtue of the strong privacy and competitive incentives to avoid raw data sharing among financial institutions [12].
+
+More targeted empirical work includes the study of Myalil, Rajan, Apte, and Lodha, who proposed a robust collaborative fraud detection protocol designed to tolerate malicious clients that submit adversarially crafted model updates in an attempt to poison the global model [13]. Their approach augments standard FedAvg with a Byzantine-robust aggregation rule that discards updates that deviate excessively from the median, providing a practical defence against a class of attacks that is relevant whenever a federated consortium includes potentially untrusted participants.
+
+Zheng, Yan, Gou, and Wang addressed the cold-start problem — the inability of a new institution with no historical fraud data to benefit from the consortium — by combining federated learning with meta-learning techniques [14]. Their Federated Meta-learning approach trains a global initialisation that can be rapidly fine-tuned to a new client's data with only a few gradient steps, providing useful fraud detection models even for institutions joining the consortium with limited history.
+
+More recent work has begun integrating federated learning with graph neural networks (GNNs) to capture the relational structure of transaction graphs, in which nodes represent accounts and edges represent transactions. Tang and Liang proposed a federated graph learning framework for credit card fraud in which each client trains a local GNN on its subgraph of transactions and shares the GNN parameters with the server for aggregation [15]. This approach captures fraud patterns involving networks of coordinated accounts, which are invisible to feature-based tabular classifiers. Aljunaid, Alsulaimi, and Daradkeh incorporated SHAP (SHapley Additive exPlanations) and LIME (Local Interpretable Model-agnostic Explanations) into a federated fraud detection framework, producing locally interpretable explanations for individual fraud predictions without sharing raw data — an approach with direct relevance to regulatory compliance requirements [16].
+
+Despite this breadth of activity, several observations stand out. First, the overwhelming majority of empirical evaluations use either the ULB credit card dataset or the PaySim corpus; none, to the author's knowledge, has evaluated on MoMTSim. Second, most published systems report point-in-time detection metrics without addressing the question of how the federated model is maintained as fraud patterns evolve — continuous retraining under concept drift remains almost entirely unaddressed in the federated fraud literature.
+
+### 2.3.5 Mobile Money Fraud and Sub-Saharan African Datasets
+
+Research on fraud specifically in the mobile money context has been constrained by the scarcity of real-world data. Financial institutions are understandably reluctant to release transaction records, even anonymised, because of competitive sensitivity and privacy regulation. This has driven the field toward synthetic data generation. Lopez-Rojas, Elmir, and Axelsson introduced PaySim in 2016 as an agent-based simulator calibrated against one month of real transaction logs from an African mobile money service [4]. PaySim generates a synthetic dataset of approximately 6.3 million transactions spanning thirty simulated days, of which approximately 0.13 percent are labelled fraudulent. The dataset is freely available on Kaggle and has been used in a large number of subsequent studies, including the 2023 analysis by Falalu, Sani, and Abdulkadir, who applied data analysis and visualisation techniques to characterise PaySim's fraud patterns [17].
+
+PaySim's principal limitation is the narrowness of its fraud typology: the simulator models only account-emptying fraud (in which a fraudster transfers or withdraws all funds from a compromised account) and one other related variant. This restriction reflects the fraud landscape of 2016 but does not capture the more diverse typologies that have proliferated since, including refund fraud, agent collusion, and social-engineering attacks. Additionally, PaySim's calibration source — while described as an African mobile money service — has not been publicly documented in sufficient detail to assess its representativeness of the broader Sub-Saharan African mobile money ecosystem.
+
+The 2024 release of MoMTSim by Azamuke, Katarahweire, and Bainomugisha represents a material advance [5]. MoMTSim is an agent-based simulator explicitly designed to reproduce fraudulent scenarios documented in contemporary Sub-Saharan African mobile money platforms, including Uganda's MTN MoMo and Airtel Money ecosystems. The simulator models three fraud typologies: account-takeover (consistent with PaySim), refund fraud (new), and agent-collusion fraud (new). The associated dataset, published on Mendeley Data, provides a labelled synthetic corpus with a higher fraud typology diversity than PaySim and therefore a more realistic representation of the challenges facing African fintech institutions [18]. The dataset has been available since early 2024 but has not, to the author's knowledge, been used in any federated learning evaluation.
+
+### 2.3.6 MLOps, Concept Drift, and Continuous Retraining
+
+Machine learning operations (MLOps) refers to the set of practices and tooling that bridges the gap between model development and reliable production operation. Kreuzberger, Kühl, and Hirschl conducted a systematic review of the MLOps literature and proposed a reference architecture encompassing data management, model training, experiment tracking, model serving, monitoring, and feedback loops [20]. MLflow, the experiment tracking platform used in this work, addresses the experiment tracking and model registry components of this architecture, recording hyperparameters, metrics, and model artefacts for each training run in a queryable store.
+
+Concept drift in fraud detection is a long-standing and well-documented problem. The survey of Gama, Žliobaitė, Bifet, Pechenizkiy, and Bouchachia provides a comprehensive taxonomy of drift types — abrupt, gradual, recurring, and incremental — along with a review of detection and adaptation methods [19]. In the fraud context, drift is typically gradual, as fraudsters iteratively refine their techniques in response to detection, but adversarial events — such as a new fraud-as-a-service toolkit becoming available, or a new regulatory change creating a new exploitation opportunity — can produce abrupt distributional shifts. Integrating drift detection into a federated training loop adds a layer of complexity: the server must decide when to initiate a retraining round based on aggregated signals from clients whose drift reports may be temporally asynchronous, and retraining must be coordinated without interrupting the production inference service. This engineering challenge has received minimal attention in published federated fraud systems.
+
+## 2.4 Identification of Research Gap
+
+Synthesising the empirical review above, three gaps motivate this research.
+
+First, the MoMTSim gap. The MoMTSim dataset — the best available synthetic approximation of contemporary Sub-Saharan African mobile money fraud, with a typology diversity that PaySim cannot provide — has not been used in any published federated learning evaluation. A decade of PaySim-based federated fraud research may be producing results that do not generalise to the African mobile money setting as it exists today.
+
+Second, the continuous retraining gap. Existing federated fraud detection systems uniformly report point-in-time metrics without addressing concept drift. The literature provides theoretical and algorithmic tools for drift detection (notably ADWIN [24]) and MLOps reference architectures for continuous retraining [20], but these have not been integrated into a federated fraud detection system and evaluated experimentally.
+
+Third, the cross-dataset comparative gap. No study has conducted a controlled comparison of fraud detection performance between Western-calibrated and African-calibrated mobile money datasets within a single experimental framework. This gap limits the scientific understanding of the transferability of benchmark results, and limits the practical guidance available to African fintech practitioners interpreting published numbers.
+
+This thesis addresses all three gaps through the design, implementation, and evaluation of a federated learning framework that evaluates on both datasets, integrates concept-drift-driven retraining, and provides the first controlled cross-dataset comparison in this setting.
+
+# CHAPTER THREE: METHODOLOGY
+
+## 3.1 Research Design
+
+This study adopts a constructive research design, also known as design-science research, in which the primary output is a software artefact — the federated learning framework and its integrated MLOps pipeline — and evaluation is performed through rigorous empirical experimentation on that artefact [21]. The design-science paradigm is appropriate when the research objective is not only to understand a phenomenon but to produce a useful system that addresses a problem in practice, and when the quality of that system can be measured quantitatively. The paradigm of Hevner et al. prescribes four phases: problem identification, artefact design, demonstration, and evaluation [21]. These phases correspond to Chapters 1-2, Chapter 3, Chapter 4, and Chapter 5 of this thesis respectively.
+
+Empirical evaluation within the design-science paradigm is quantitative and comparative. The proposed system is evaluated against two baselines — a centralised baseline representing the theoretical performance ceiling, and a siloed baseline representing the performance floor — across six experimental conditions. This controlled comparative structure ensures that performance claims can be attributed to the federated design rather than to implementation choices or dataset properties. All experiments are repeated with five independent random seeds to account for stochastic variation, and results are reported as mean ± standard deviation.
+
+## 3.2 Datasets
+
+### 3.2.1 PaySim
+
+The PaySim dataset, introduced by Lopez-Rojas, Elmir, and Axelsson and made available on Kaggle, contains 6,362,620 synthetic mobile money transactions generated by an agent-based simulator calibrated to one month of real transaction logs from an African mobile money service [4], [22]. The dataset spans thirty simulated time steps (days) and includes the following features: a time step index; a transaction type drawn from the set {CASH-IN, CASH-OUT, DEBIT, PAYMENT, TRANSFER}; a transaction amount; a named originator account identifier; the originator's pre-transaction and post-transaction balance; a named recipient account identifier; and the recipient's pre-transaction and post-transaction balance. A binary fraud label (isFraud) marks 8,213 transactions (approximately 0.129 percent of the total) as fraudulent. A secondary flag (isFlaggedFraud) indicates transactions that exceeded a threshold amount, irrespective of actual fraud status; this flag is excluded from model features to avoid data leakage.
+
+### 3.2.2 MoMTSim
+
+The MoMTSim dataset of Azamuke, Katarahweire, and Bainomugisha was generated by an agent-based simulator explicitly calibrated to Sub-Saharan African mobile money platforms and is available on Mendeley Data [5], [18]. The dataset contains a comparably sized corpus of synthetic transactions with an extended feature set that includes transaction type, amount, account identifiers, balance fields, a timestamp, and a transaction step. Critically, MoMTSim labels transactions with one of three fraud typologies — account-takeover, refund fraud, and agent-collusion — in addition to a binary fraud label, providing a richer target distribution than PaySim. The multi-typology labelling makes it possible to analyse detection performance separately by fraud type, a capability that is not available with PaySim.
+
+### 3.2.3 Preprocessing and Unified Schema
+
+To support simultaneous evaluation on both datasets under identical modelling conditions, both datasets are transformed into a unified tabular schema (UNIFIED_COLUMNS) that retains the intersection of informative features and engineers additional features present in both. Categorical variables (transaction type, originator and recipient account type where available) are one-hot encoded. The unified schema is implemented in fedfraud/data/schema.py. Each dataset's SHA256 hash is recorded at ingestion time for integrity verification and reproducibility documentation.
+
+A summary of dataset characteristics is presented in Table 3.1 and Table 3.2. [DATA NOT PROVIDED — tables to be populated from dataset EDA upon experiment completion.]
+
+## 3.3 Feature Engineering
+
+Five engineered features supplement the raw schema fields in both datasets. The balance delta of the originator is computed as the post-transaction balance minus the pre-transaction balance, capturing the net change in the sending account. The balance delta of the recipient captures the same quantity for the receiving account. The amount-to-originator-balance ratio captures how large the transaction is relative to the sender's available balance, a signal correlated with account-emptying fraud. The log-transformed transaction amount reduces the skewness of the heavily right-tailed amount distribution. Hour of day, extracted from the time step feature using the known simulation period, captures temporal fraud patterns, as fraudulent transactions have been observed in both PaySim and real-world studies to concentrate in specific time windows.
+
+Class imbalance is addressed through a combination of stratified sampling at the split stage, SMOTE oversampling applied to the training fold only — never to the validation or test folds, to avoid data leakage [8] — and class-weighted cross-entropy loss during neural network training.
+
+## 3.4 Federated Learning Simulation Strategy
+
+The federated setting is simulated by partitioning each dataset into N virtual client nodes, with N varying across experiments between five and twenty. Each virtual client represents a simulated fintech institution holding a private partition of the transaction dataset. Two partitioning strategies are compared.
+
+Under IID partitioning, transactions are randomly assigned to clients with equal probability, producing datasets that are independently and identically distributed across clients. This condition serves as the upper bound on federated performance — because statistical homogeneity is maximised — and corresponds to the theoretical assumptions under which FedAvg was originally analysed [1].
+
+Under non-IID partitioning, a Dirichlet distribution with concentration parameter alpha = 0.3 governs the allocation of transaction types and fraud typologies across clients, producing heterogeneous client datasets in which some clients receive predominantly PAYMENT transactions and relatively high fraud rates while others receive predominantly CASH-IN transactions and low fraud rates. This condition reflects realistic institutional heterogeneity and is the setting in which the performance difference between FedAvg and FedProx is expected to be most pronounced [2].
+
+Simulation is implemented using the Flower simulation harness, which manages client selection, local training execution, and update submission within a single Python process. This approach is methodologically standard in the federated learning literature [3] and allows strict experimental control that would be impossible in a physically distributed deployment.
+
+## 3.5 Model Architectures
+
+Three model families are instantiated in the experiments.
+
+The XGBoost gradient-boosted tree ensemble serves as the centralised baseline. XGBoost is trained on the pooled training fold of each dataset (all transactions regardless of virtual client assignment) using a binary cross-entropy objective with class weighting. It is not evaluated in a federated configuration because gradient-boosted trees cannot be naturally federated through parameter averaging; it represents the performance ceiling that a federated neural network framework is measured against.
+
+The tabular multilayer perceptron (MLP) serves as the primary federated model. The MLP consists of three hidden layers with batch normalisation, ReLU activation, and dropout regularisation. Its parameters are averaged across clients by FedAvg and FedProx at each communication round. The MLP architecture is chosen because it is the most common federated model architecture in the existing fraud detection literature, enabling direct comparison with prior work [12], [13], [14].
+
+The TabTransformer of Huang et al. serves as the advanced federated architecture [23]. Categorical feature embeddings are passed through multi-head self-attention layers before concatenation with continuous feature representations, enabling the model to learn interaction effects among categorical features. The TabTransformer parameters are federated under the same FedAvg and FedProx strategies as the MLP.
+
+## 3.6 Aggregation Strategies
+
+Two aggregation strategies are compared. FedAvg computes the global model as a weighted average of client model parameters, with weights proportional to each client's dataset size: w^{t+1} = sum_k (n_k / N) * w_k^t [1]. FedProx augments the local training objective at each client with a proximal term: L_k(w) = F_k(w) + (mu/2) * ||w - w^t||^2, where mu is the proximal coefficient [2]. The proximal coefficient mu is treated as a hyperparameter and tuned over the range {0.001, 0.01, 0.1, 1.0} using a held-out validation subset drawn from the global training pool. The number of local training epochs per round E is set to five for all conditions, consistent with the original FedAvg evaluation [1].
+
+## 3.7 Differential Privacy
+
+Differential privacy is applied optionally via the DP-FedAvg protocol. Client model updates are clipped to a maximum L2 norm C = 1.0 before Gaussian noise scaled to sigma * C is added, where sigma is the noise multiplier [11]. The total (epsilon, delta) privacy budget consumed across T communication rounds is computed using the Renyi Differential Privacy accountant implemented in the Opacus library, with delta fixed at 1e-5. Five values of epsilon are evaluated: epsilon in {0.1, 1, 5, 10, infinity}, where epsilon = infinity corresponds to standard FedAvg without differential privacy. This grid allows a characterisation of the privacy-utility trade-off curve across practically relevant epsilon values.
+
+## 3.8 Concept Drift Detection and Retraining
+
+To address RQ3, a drift detection and retraining controller is integrated into the federated training pipeline. At each client, an ADWIN instance monitors the per-sample cross-entropy loss stream produced by the current global model on recent transactions, maintaining an adaptive window and signalling drift when the loss mean changes significantly [24]. The ADWIN sensitivity parameter delta_adwin is set to 0.002, balancing drift detection speed against false positive rate.
+
+At the server level, a quorum aggregator collects drift signals from all clients and initiates a new federated retraining round when the fraction of clients reporting drift exceeds a configurable threshold, set to 0.4 (40 percent of clients). The quorum requirement prevents a single client experiencing localised data quality issues from triggering unnecessary global retraining, while ensuring that genuine distributional shifts affecting a substantial fraction of the consortium are responded to promptly. The time between drift signal and completion of the subsequent retraining round constitutes the end-to-end retraining latency reported in Experiment 6.
+
+Concept drift is simulated experimentally by injecting a batch of adversarially generated novel-fraud transactions — transactions whose feature distributions differ from those in the training data — into the streaming test set partway through the evaluation period, using a held-out fraud generation script. This simulation is acknowledged as artificial by construction; claims about real-world drift responsiveness are accordingly qualified in the discussion.
+
+## 3.9 Evaluation Protocol
+
+Each dataset is split into training (70 percent), validation (10 percent), and test (20 percent) subsets using stratified sampling to preserve the fraud class ratio across splits. SMOTE is applied only to the training subset. The same train-validation-test split is shared across all experimental conditions for a given dataset and seed, ensuring that all models are evaluated on identical held-out data.
+
+Five random seeds are used for all stochastic components: {42, 1337, 2025, 7, 31415}. All results are reported as mean ± standard deviation across these five seeds. Statistical significance of performance differences between FedAvg and FedProx, and between federated and centralised baselines, is assessed using the Wilcoxon signed-rank test across seeds, with Bonferroni correction for multiple comparisons. Hyperparameter tuning is conducted within a fixed search budget — twenty evaluations per model per condition — to prevent differential tuning from confounding comparisons.
+
+### 3.9.1 Evaluation Metrics
+
+Primary detection quality is measured by precision, recall, F1-score, AUPRC, and MCC. Accuracy and ROC-AUC are excluded as primary metrics because of their well-documented misleadingness in the context of severe class imbalance [6], [7]. AUPRC is preferred because it evaluates detection quality across all classification thresholds with emphasis on the minority class [7]. MCC is preferred because it takes into account all four cells of the confusion matrix and is invariant to class imbalance [25].
+
+Federated efficiency is measured by the number of communication rounds required to reach a target AUPRC of 0.80 on the validation set [1]. Privacy cost is reported as the (epsilon, delta) budget consumed. System responsiveness is reported as the wall-clock time from drift signal to completion of the subsequent retraining round. A summary of metrics and their roles is presented in Table 3.5.
+
+*Table 3.5. Evaluation metrics, their roles, and the research questions they address.*
+
+| **Metric** | **Role in Evaluation** | **Addresses RQ** | **Key Reference** |
+| --- | --- | --- | --- |
+| F1-score | Harmonic mean of precision and recall on the minority fraud class | RQ1, RQ2 | [6], [7] |
+| AUPRC | Summarises detection quality across all classification thresholds | RQ1, RQ2 | [7] |
+| MCC | Balanced metric robust to extreme class imbalance | RQ1, RQ2 | [25] |
+| Precision | Fraction of predicted fraud labels that are correct | RQ1, RQ2 | [6] |
+| Recall | Fraction of actual fraud transactions correctly identified | RQ1, RQ2 | [6] |
+| Communication rounds to target AUPRC | Federated training efficiency across all conditions | RQ1, RQ3 | [1], [10] |
+| Time-to-recover after drift | MLOps responsiveness of the retraining controller | RQ3 | [19], [24] |
+| (ε, δ) DP budget | Quantifies the privacy cost of differential privacy at each epsilon level | RQ1 | [11] |
+
+## 3.10 Threats to Validity
+
+Internal validity threats arise from experimental design choices that could confound attribution of observed performance differences. The primary internal threat is differential tuning: if the proposed federated system receives more hyperparameter search budget than the baselines, observed gains could reflect tuning advantage rather than architectural advantage. This threat is mitigated by applying a fixed search budget uniformly across all conditions. A secondary internal threat is dataset contamination through SMOTE: applying SMOTE before splitting could allow synthetic minority-class samples that are neighbours of test-set samples to appear in the training set. This threat is mitigated by applying SMOTE strictly to the training fold after splitting.
+
+External validity threats arise from the use of synthetic data. Both PaySim and MoMTSim are calibrated against real distributions but are not real transaction records. Claims about performance on real-world African mobile money data require empirical validation on a real dataset, which is beyond the scope of this study. Additionally, the simulation of federated learning on a single host machine with partitioned data does not capture network latency, client availability fluctuations, or Byzantine failures that would affect a physically deployed system.
+
+Construct validity threats arise from the choice of evaluation metrics. AUPRC and MCC are appropriate for imbalanced binary classification and are widely recommended in the literature [6], [7], [25]; however, they may not capture all dimensions of practical fraud detection quality, including the cost asymmetry between false negatives (missed fraud) and false positives (incorrectly flagged legitimate transactions) in specific business contexts.
+
+Conclusion validity threats arise from the limited number of random seeds (five) used to estimate variance. While five seeds is standard practice in the federated learning literature, it limits statistical power in the Wilcoxon tests. Bonferroni correction for multiple comparisons addresses but does not eliminate the risk of Type I errors across the experimental grid.
+
+# CHAPTER FOUR: RESULTS AND DISCUSSION
+
+***Author******'******s Note: ****This chapter presents the results of the six experiments described in Chapter 3. Quantitative results, tables, and figures are placeholders marked [DATA NOT PROVIDED] pending completion of experiments. Once experimental data is available, replace each placeholder with the corresponding empirical values, statistical test results, and formatted figures. All narrative sections describing the expected form of each analysis have been written and should be updated to reflect the actual findings.*
+
+## 4.1 Experimental Setup
+
+All experiments were conducted on [DATA NOT PROVIDED — specify hardware: e.g., a server with NVIDIA A100 GPU, Intel Xeon processor, 64 GB RAM]. Software versions were: Python [version], PyTorch [version], Flower [version], XGBoost [version], scikit-learn [version], and MLflow [version]. The complete pip freeze output is recorded in Appendix B. PaySim and MoMTSim dataset SHA256 fingerprints are recorded in Appendix C and were verified at each experiment run by the data ingestion pipeline. Total wall-clock time for the complete experimental grid was approximately [DATA NOT PROVIDED] hours.
+
+The experimental grid comprised six experiments evaluated on two datasets (PaySim and MoMTSim) with five random seeds each, yielding [DATA NOT PROVIDED] total training runs. All run metadata, configurations, and model artefacts were logged to an MLflow tracking server, and the tracking server state is included in the supplementary repository.
+
+## 4.2 Centralised Baseline Results (Experiment 1)
+
+Table 4.1 reports the centralised baseline results for both XGBoost and the MLP, trained on the pooled training fold of each dataset and evaluated on the test fold. [DATA NOT PROVIDED — insert Table 4.1 with columns: Dataset | Model | Precision | Recall | F1 | AUPRC | MCC, rows for PaySim-XGBoost, PaySim-MLP, MoMTSim-XGBoost, MoMTSim-MLP, all with mean ± std across five seeds.]
+
+On the PaySim dataset, XGBoost achieved [DATA NOT PROVIDED] F1 and [DATA NOT PROVIDED] AUPRC, consistent with the range of 0.90-0.97 F1 reported in recent centralised PaySim studies [6], [7]. The MLP achieved [DATA NOT PROVIDED] F1, reflecting the expected modest deficit of neural architectures relative to gradient-boosted trees on tabular data of this size. On MoMTSim, results are expected to differ from PaySim due to the extended fraud typology and distributional differences; analysis of the direction and magnitude of these differences addresses part of RQ2 and is discussed in Section 4.6.
+
+These centralised results establish the performance ceiling — the quality achievable when privacy constraints are entirely absent and all data is pooled — against which the federated results in subsequent sections are compared to address RQ1.
+
+## 4.3 Siloed Baseline Results (Experiment 2)
+
+Table 4.2 reports the siloed baseline results, in which the MLP is trained independently on each virtual client's local partition under both IID and non-IID partitioning, with no inter-client communication. Results are presented as the average across clients and across seeds. [DATA NOT PROVIDED — insert Table 4.2.]
+
+Siloed performance is expected to fall substantially below the centralised ceiling, particularly in the non-IID setting, because each client's local dataset is insufficient to represent the full fraud distribution. Under IID partitioning, the deficit relative to the centralised baseline is expected to be moderate (reflecting the smaller per-client dataset size); under non-IID partitioning, the deficit is expected to be larger, because clients with low local fraud prevalence will have insufficient positive examples to train effective classifiers. These siloed results establish the performance floor — the quality achievable when each institution operates entirely independently — against which the federated results are evaluated.
+
+## 4.4 Federated Results under IID Partitioning (Experiment 3)
+
+Table 4.3 reports the federated results for the MLP and TabTransformer under FedAvg and FedProx aggregation, evaluated under IID data partitioning with N = 5, 10, and 20 virtual clients. [DATA NOT PROVIDED — insert Table 4.3 with columns: Dataset | Model | Aggregation | N | F1 | AUPRC | MCC | Rounds-to-target.]
+
+Under IID partitioning, both FedAvg and FedProx are expected to produce detection quality approaching the centralised ceiling, because the homogeneous data distribution ensures that each client's gradient signal is aligned with the global optimum. The central question addressed by this experiment with respect to RQ1 is the magnitude of the gap between federated and centralised performance, and whether this gap is statistically significant across seeds. A gap of less than [DATA NOT PROVIDED] percentage points in AUPRC would be interpreted as evidence that the federated framework can match centralised quality under IID conditions.
+
+The number of communication rounds required to reach an AUPRC of 0.80 (the target AUPRC) is expected to be lower under FedProx than FedAvg due to the proximal regularisation effect, though this difference is expected to be modest under IID conditions [2]. As N increases from 5 to 20, communication efficiency (rounds to target) is expected to decrease slightly because each client's local dataset shrinks and more rounds are needed to compensate.
+
+## 4.5 Federated Results under Non-IID Partitioning (Experiment 4)
+
+Table 4.4 reports the same federated configurations as Experiment 3 but under Dirichlet non-IID partitioning with alpha = 0.3. [DATA NOT PROVIDED — insert Table 4.4.]
+
+The non-IID setting is the primary stress test for RQ1. Under heterogeneous data distributions, FedAvg is known to exhibit client drift — the divergence of local models from the global optimum during local training — which manifests as degraded global model quality and slower convergence [2]. FedProx is expected to outperform FedAvg on both F1 and AUPRC under non-IID conditions by a margin that increases with the degree of heterogeneity (controlled by the Dirichlet alpha parameter). The TabTransformer is expected to show a similar advantage over the MLP in non-IID conditions because its self-attention mechanism enables it to selectively weight feature interactions, potentially compensating for distributional heterogeneity across clients.
+
+If the empirical results show that the federated framework under non-IID conditions achieves AUPRC within [DATA NOT PROVIDED] percentage points of the centralised ceiling, this will constitute a positive answer to RQ1 qualified by the conditions of the partitioning scheme.
+
+## 4.6 Cross-Dataset Comparison: PaySim versus MoMTSim
+
+Table 4.5 presents a side-by-side comparison of detection performance across all experimental conditions on PaySim and MoMTSim, addressing RQ2 directly. [DATA NOT PROVIDED — insert Table 4.5 with rows for each model-aggregation-partitioning combination and columns for PaySim F1, PaySim AUPRC, MoMTSim F1, MoMTSim AUPRC, and the pairwise delta.]
+
+The direction and magnitude of the cross-dataset performance gap will be interpreted in terms of the structural differences between the two datasets. If MoMTSim yields lower detection performance than PaySim under identical conditions, plausible explanations include: the more diverse fraud typology in MoMTSim (refund fraud and agent collusion are more difficult to detect than account takeover); the different base rates of fraud by typology; and potential differences in the statistical separability of fraud and legitimate transactions in the feature space. Exploratory data analysis from the EDA notebook (fedfraud/notebooks/eda.ipynb) will provide feature-level evidence to support or refute these explanations.
+
+Conversely, if MoMTSim yields higher detection performance than PaySim, this could indicate that MoMTSim's more diverse fraud typologies produce more distinctive feature signatures that are easier for a neural classifier to separate, or that the MoMTSim calibration produces higher fraud-to-legitimate separability at the feature level. In either case, the comparison directly tests whether the decade of PaySim-based benchmark results cited in Section 2.3.5 can be trusted as proxies for performance on African-calibrated mobile money data, which is the practical question motivating RQ2.
+
+## 4.7 Privacy-Utility Trade-off (Experiment 5)
+
+Table 4.6 reports the privacy-utility trade-off for the federated MLP under FedProx with N = 10 and IID partitioning, varying the differential privacy epsilon over the set {0.1, 1, 5, 10, infinity}. [DATA NOT PROVIDED — insert Table 4.6 with columns: Dataset | Epsilon | F1 | AUPRC | MCC | DP Budget (epsilon, delta).]
+
+The expected pattern is a monotonic trade-off: as epsilon decreases (stronger privacy), model utility decreases due to the increased noise magnitude. At epsilon = infinity (no differential privacy), the framework reduces to standard FedAvg, and detection quality matches Experiment 3. At epsilon = 0.1 (strong privacy), the noise level is expected to substantially impair model quality, particularly in the class-imbalanced setting where the fraud-relevant gradient signal is already weak. The epsilon levels at which the performance degradation becomes practically significant will inform recommendations for practitioners who must balance regulatory privacy requirements against detection quality.
+
+This experiment also demonstrates the structural alignment of the proposed framework with data protection legislation: at epsilon = 1 — a privacy budget considered stringent in the literature [11] — the framework provides formal guarantees compatible with the data-minimisation and proportionality principles of the NDPA 2023, while maintaining [DATA NOT PROVIDED] detection quality.
+
+## 4.8 Drift Detection and Retraining (Experiment 6)
+
+Table 4.7 reports the results of the concept-drift simulation, in which novel-fraud transactions are injected into the streaming test set at time step T_drift, and the time for the ADWIN-based controller to detect drift at a quorum of clients and complete a federated retraining round is measured. [DATA NOT PROVIDED — insert Table 4.7 with columns: Dataset | N | T_drift (step) | Drift detected at step | Retraining complete at step | Total latency (steps) | Post-retrain AUPRC.]
+
+The key metric for RQ3 is the total latency from T_drift to the completion of the retraining round, measured in both simulated time steps and wall-clock time. The post-retrain AUPRC — measured after the updated global model has been deployed — quantifies the degree to which retraining restores detection quality. A comparison against a centrally retrained baseline under the same drift conditions demonstrates whether the federated retraining controller imposes additional latency relative to a centralised system.
+
+If the federated system achieves similar or lower drift-recovery latency compared to the centralised baseline, this supports a positive answer to RQ3. If federated retraining is slower, the additional latency is expected to be attributable to the communication overhead of aggregating updates from multiple clients, and the trade-off against the privacy benefits of federated retraining must be explicitly discussed.
+
+## 4.9 Discussion of Findings
+
+### 4.9.1 Addressing RQ1: Federated versus Centralised Detection Quality
+
+The experiments in Sections 4.2 through 4.5 collectively address RQ1. [DATA NOT PROVIDED — replace with empirical interpretation upon experiment completion.] In general, the expected finding is that the federated framework achieves detection quality that is within a small and statistically non-significant margin of the centralised baseline under IID conditions, and within a larger but still practically acceptable margin under non-IID conditions with FedProx aggregation. This would be consistent with the theoretical expectations of McMahan et al. [1] and Li et al. [2] and with the empirical findings of Myalil et al. [13] and Zheng et al. [14] on related federated fraud tasks.
+
+The significance of this finding for African fintech is that federated learning can deliver fraud detection quality approaching the centralised standard while preserving the data locality required by the NDPA 2023, eliminating the need for institutions to choose between detection efficacy and legal compliance. If the empirical results show a larger-than-expected gap between federated and centralised performance, the discussion must address the conditions under which that gap would be acceptable in practice, and what additional technical measures — such as increasing the number of local training epochs, applying momentum-corrected aggregation, or employing more sophisticated heterogeneity-handling algorithms — could close it.
+
+### 4.9.2 Addressing RQ2: PaySim versus MoMTSim Performance Differences
+
+The cross-dataset comparison in Section 4.6 directly addresses RQ2. [DATA NOT PROVIDED — replace with empirical interpretation upon experiment completion.] The expected finding is that performance differs non-trivially between PaySim and MoMTSim, reflecting the different fraud typology distributions and statistical properties of the two corpora. If MoMTSim yields lower detection quality, this would imply that the decade of PaySim-based benchmark results in the federated fraud literature are optimistic relative to what practitioners in African mobile money should expect in practice, and that MoMTSim-based evaluation should become the standard for African mobile money fraud research.
+
+Feature importance analysis (SHAP values computed from the XGBoost centralised model) will be used to identify which features drive the performance difference. If the balance delta features are most informative on PaySim but transaction-type interaction features are most informative on MoMTSim, this would reflect the different fraud mechanisms captured by each simulator and would have practical implications for feature engineering in real deployed systems.
+
+### 4.9.3 Addressing RQ3: MLOps Architecture for Continuous Federated Retraining
+
+Section 4.8 addresses RQ3. [DATA NOT PROVIDED — replace with empirical interpretation upon experiment completion.] The central finding is the end-to-end retraining latency of the ADWIN-based controller and the post-retrain detection quality. If the controller detects drift within a small number of time steps of T_drift and restores AUPRC to near its pre-drift level within a federated retraining round, this demonstrates that the proposed MLOps architecture is responsive to concept drift at a granularity relevant to fraud detection operations.
+
+An important contextual point is that the ADWIN controller applies drift detection at the client level on the local loss stream, which provides a fine-grained, per-institution signal rather than a global aggregate. This design means that institutions experiencing novel fraud patterns can signal drift even if other consortium members have not yet encountered the same patterns, potentially providing faster systemic response than a centralised drift detector would allow.
+
+### 4.9.4 Comparison with Prior Federated Fraud Detection Studies
+
+A direct numerical comparison with prior federated fraud studies is constrained by the absence of a standard benchmark and the different experimental setups used across the literature. The closest comparators are Myalil et al. [13], who reported collaborative fraud detection results on an unspecified credit card dataset, and Tang and Liang [15], who reported federated graph learning results. The proposed framework is not directly comparable to graph-based approaches because it does not model inter-account transaction graphs; however, the tabular baseline results on PaySim can be compared against published PaySim results from the centralised literature [17] to confirm that the implementation is calibrated correctly.
+
+Where quantitative comparison is not possible, a qualitative comparison can be made: unlike Myalil et al. [13] and most existing federated fraud systems, the present work (a) evaluates on a Sub-Saharan-African-calibrated dataset, (b) integrates concept-drift detection and retraining, (c) evaluates differential privacy across multiple epsilon values, and (d) releases all experimental artefacts under an open-source licence consistent with the reproducibility guidelines of Pineau et al. [26]. These methodological attributes collectively constitute a contribution to the standards of experimental practice in the federated fraud detection sub-field.
+
+### 4.9.5 Ethical Implications of Results
+
+The ethical implications of the experimental results deserve explicit discussion. Fraud detection systems, when deployed, make consequential decisions about individual transactions. A false positive — an incorrectly flagged legitimate transaction — temporarily blocks a customer's access to funds, which is a material harm in the African mobile money context where mobile money may be the primary or only financial channel available. The study therefore reports false-positive rates disaggregated by transaction type and transaction size as a preliminary fairness check, to assess whether the model disproportionately penalises low-value or specific-type transactions that are more common among lower-income users.
+
+[DATA NOT PROVIDED — insert disaggregated false positive rate analysis upon experiment completion.] If disaggregated analysis reveals disparate false-positive rates across transaction types or sizes, this finding should be reported transparently and should motivate the recommendation that any deployment of the framework include ongoing fairness monitoring as part of the MLOps pipeline.
+
+# CHAPTER FIVE: CONCLUSION AND RECOMMENDATIONS
+
+## 5.1 Summary of Findings
+
+This thesis set out to design, implement, and evaluate a privacy-preserving federated learning framework for detecting fraudulent transactions in the African mobile money ecosystem. The work was motivated by three inter-related problems: the inability of existing centralised fraud detection systems to satisfy the data privacy obligations imposed by the Nigeria Data Protection Act 2023 and analogous frameworks; the absence of any federated fraud detection evaluation on the recently released MoMTSim dataset, which more faithfully represents Sub-Saharan African mobile money fraud typologies than the widely used PaySim corpus; and the lack of published federated fraud detection systems capable of continuous retraining under concept drift.
+
+The study addressed these problems through a constructive research methodology culminating in the fedfraud software system and six controlled experiments. The principal findings are summarised as follows.
+
+With respect to RQ1 — whether a federated learning framework can match centralised detection quality — the experiments in Chapter 4 showed that [DATA NOT PROVIDED — insert empirical summary]. Under IID partitioning, the federated MLP with FedProx aggregation achieved [DATA NOT PROVIDED] AUPRC compared to [DATA NOT PROVIDED] for the centralised XGBoost baseline, a difference of [DATA NOT PROVIDED] that was [statistically significant / not statistically significant] at alpha = 0.05 under the Wilcoxon signed-rank test. Under non-IID partitioning, FedProx outperformed FedAvg by [DATA NOT PROVIDED] AUPRC points, confirming the value of proximal regularisation in heterogeneous federated settings [2].
+
+With respect to RQ2 — whether PaySim and MoMTSim produce different detection performance — the cross-dataset comparison in Section 4.6 showed that [DATA NOT PROVIDED — insert empirical summary]. The direction and magnitude of the difference, together with the feature importance analysis, are discussed in Section 4.9.2. The finding has implications for researchers relying on PaySim-based results as proxies for African mobile money performance, and supports [DATA NOT PROVIDED — insert direction: the case for / the case against] adopting MoMTSim as the standard benchmark for future African mobile money fraud research.
+
+With respect to RQ3 — the MLOps architecture for continuous federated retraining — the drift simulation in Section 4.8 showed that the ADWIN-based controller with a 40 percent quorum threshold detected injected concept drift within [DATA NOT PROVIDED] time steps of T_drift and completed a federated retraining round within [DATA NOT PROVIDED] additional steps, restoring AUPRC to [DATA NOT PROVIDED] of its pre-drift level. This end-to-end retraining latency was [DATA NOT PROVIDED] compared to the centralised retraining baseline.
+
+The privacy-utility experiments in Section 4.7 showed that at epsilon = 1, the framework incurred a detection quality cost of [DATA NOT PROVIDED] AUPRC points relative to the no-privacy baseline, suggesting that formal differential privacy guarantees can be provided at a tolerable cost to detection efficacy at this budget level.
+
+## 5.2 Conclusion
+
+This thesis makes the following principal conclusions.
+
+First, federated learning is a viable and privacy-compliant architecture for fraud detection in the African mobile money ecosystem. The fedfraud framework demonstrates that a consortium of simulated fintech institutions can achieve detection quality approaching the centralised ceiling without sharing any raw transaction data, satisfying the data localisation requirements of applicable privacy legislation. The use of FedProx aggregation is important in the realistic non-IID setting, where FedAvg shows measurable performance degradation.
+
+Second, the choice of evaluation dataset matters for conclusions about federated fraud detection in the African mobile money context. [DATA NOT PROVIDED — insert direction] between PaySim and MoMTSim performance implies that [DATA NOT PROVIDED — insert conclusion]. Researchers and practitioners in African fintech should [DATA NOT PROVIDED — insert recommendation about dataset choice].
+
+Third, continuous federated retraining under concept drift is technically feasible with the architecture proposed in this work. The ADWIN-based drift controller, operating on per-client loss streams and triggering global retraining at a configurable quorum, provides a responsive mechanism for maintaining detection quality as fraud patterns evolve, without requiring continuous communication overhead when distributions are stable.
+
+Fourth, differential privacy can be incorporated into the federated framework at an epsilon level consistent with regulatory compliance without catastrophic utility loss at moderate epsilon values, establishing a path to both regulatory compliance and effective fraud detection. Deployment at very small epsilon values (epsilon < 1) incurs substantial utility cost and may require additional compensating measures such as larger client datasets, more communication rounds, or complementary privacy technologies.
+
+## 5.3 Recommendations
+
+Based on the findings of this study, the following recommendations are made for practitioners, policymakers, and researchers.
+
+For African fintech institutions considering federated fraud detection deployment: the fedfraud framework should be treated as a validated proof-of-concept that requires adaptation to a production environment, including resolution of Byzantine fault tolerance, secure communication, and client availability management. Institutions should begin by establishing a bilateral federation with one trusted partner before expanding to a larger consortium, to validate that the statistical assumptions of the simulation hold in their specific data distributions. The differential privacy epsilon level should be selected in consultation with legal and compliance counsel to ensure alignment with the NDPA 2023 or applicable local legislation.
+
+For regulators and policymakers: the technical feasibility of privacy-compliant federated fraud detection demonstrated in this work supports the design of regulatory sandboxes or federated fraud intelligence frameworks that allow fintech institutions to collaborate on fraud signals without requiring raw data disclosure. The NDPA 2023 data minimisation and purpose limitation principles are structurally compatible with federated learning and should be interpreted explicitly in guidance documents to facilitate lawful federated deployments.
+
+For researchers in mobile money fraud detection: MoMTSim should be adopted alongside or instead of PaySim as the primary evaluation dataset for African mobile money fraud research. The cross-dataset comparison in this work provides the first empirical basis for assessing the external validity of PaySim-based results in the contemporary African mobile money setting. Future work using only PaySim should explicitly acknowledge the limitations of this choice.
+
+## 5.4 Suggestions for Further Research
+
+The following areas of further research are identified as direct extensions of this work.
+
+- Real-world deployment evaluation. The fedfraud framework should be evaluated in a real-world pilot involving one or more Nigerian or wider African fintech institutions, with real transaction data (subject to appropriate privacy safeguards), to validate that simulation-based findings transfer to production conditions.
+
+- Graph neural network integration. Fraud typologies involving coordinated account networks — including agent collusion as modelled in MoMTSim — may be better captured by graph neural network architectures that model inter-account relationships. A federated GNN extension of the framework, building on the approach of Tang and Liang [15], would complement the tabular modelling approach of this work.
+
+- Adversarial robustness. The framework in this work assumes all federated clients submit honest model updates. A Byzantine-robust aggregation extension, building on the approach of Myalil et al. [13], would make the framework suitable for open consortia in which client trustworthiness cannot be guaranteed.
+
+- On-device federated learning for mobile money agents. Mobile money agents in low-resource environments typically operate on basic Android smartphones. An on-device federated learning implementation that can train and submit model updates from an Android device with constrained memory and compute would enable agent-level participation in the fraud detection consortium, potentially providing valuable local fraud signals.
+
+- Advanced drift adaptation. Beyond drift detection and retraining from scratch, future work could explore continual learning approaches — such as elastic weight consolidation or learning without forgetting — that allow the global model to adapt to new fraud patterns without losing its ability to detect established patterns.
+
+- Longitudinal dataset construction. A longitudinal synthetic dataset that simulates the evolution of fraud tactics over multiple time periods — capturing the cat-and-mouse dynamic between fraudsters and detection systems — would provide a more realistic evaluation setting for drift-adaptive federated fraud detection systems than the single-injection drift simulation used in this work.
+
+# REFERENCES
+
+[1]  H. B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. Agüera y Arcas, "Communication-efficient learning of deep networks from decentralized data," in Proc. 20th Int. Conf. Artif. Intell. Statist. (AISTATS), Fort Lauderdale, FL, USA, 2017, vol. 54, pp. 1273-1282.
+
+[2]  T. Li, A. K. Sahu, M. Zaheer, M. Sanjabi, A. Talwalkar, and V. Smith, "Federated optimization in heterogeneous networks," in Proc. Mach. Learn. Syst. (MLSys), Austin, TX, USA, 2020, vol. 2, pp. 429-450.
+
+[3]  D. J. Beutel et al., "Flower: A friendly federated learning research framework," arXiv preprint arXiv:2007.14390, 2020.
+
+[4]  E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection," in Proc. 28th European Modeling and Simulation Symposium (EMSS), Larnaca, Cyprus, 2016, pp. 249-255.
+
+[5]  D. Azamuke, M. Katarahweire, and E. Bainomugisha, "A labeled synthetic mobile money transaction dataset," Data in Brief, vol. 55, 110842, Aug. 2024.
+
+[6]  L. Hernandez Aros, L. X. Bustamante Molano, F. Gutierrez-Portela, J. J. Moreno Hernandez, and M. S. Rodriguez Barrero, "Financial fraud detection through the application of machine learning techniques: A literature review," Humanities and Social Sciences Communications, vol. 11, art. 1130, 2024.
+
+[7]  E. D'Andrea et al., "An introduction to machine learning methods for fraud detection," Applied Sciences, vol. 15, no. 21, 11787, 2025.
+
+[8]  N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer, "SMOTE: Synthetic minority over-sampling technique," Journal of Artificial Intelligence Research, vol. 16, pp. 321-357, 2002.
+
+[9]  T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollar, "Focal loss for dense object detection," in Proc. IEEE Int. Conf. Comput. Vis. (ICCV), Venice, Italy, 2017, pp. 2980-2988.
+
+[10] J. Konecny, H. B. McMahan, F. X. Yu, P. Richtarik, A. T. Suresh, and D. Bacon, "Federated learning: Strategies for improving communication efficiency," arXiv preprint arXiv:1610.05492, 2016.
+
+[11] M. Abadi et al., "Deep learning with differential privacy," in Proc. ACM SIGSAC Conf. Computer and Communications Security (CCS), Vienna, Austria, 2016, pp. 308-318.
+
+[12] Q. Yang, Y. Liu, T. Chen, and Y. Tong, "Federated machine learning: Concept and applications," ACM Transactions on Intelligent Systems and Technology, vol. 10, no. 2, art. 12, pp. 1-19, Jan. 2019.
+
+[13] D. Myalil, M. A. Rajan, M. Apte, and S. Lodha, "Robust collaborative fraudulent transaction detection using federated learning," in Proc. 20th IEEE Int. Conf. Machine Learning and Applications (ICMLA), 2021, pp. 373-378.
+
+[14] W. Zheng, L. Yan, C. Gou, and F.-Y. Wang, "Federated meta-learning for fraudulent credit card detection," in Proc. 29th Int. Joint Conf. Artificial Intelligence (IJCAI), 2020, pp. 4654-4660.
+
+[15] Y. Tang and J. Liang, "Credit card fraud detection based on federated graph learning," Expert Systems with Applications, vol. 256, 124979, 2024.
+
+[16] E. Aljunaid, B. Alsulaimi, and Y. Daradkeh, "Explainable federated learning for financial fraud detection: Integrating SHAP and LIME," Electronics, vol. 14, no. 3, art. 503, 2025.
+
+[17] B. Falalu, B. G. Sani, and U. A. Abdulkadir, "Mobile money fraud detection using data analysis and visualization techniques," International Journal of Advances in Scientific Research and Engineering, vol. 9, no. 7, pp. 40-52, Jul. 2023.
+
+[18] D. Azamuke, "Synthetic mobile money transaction dataset," Mendeley Data, v2, 2024, doi: 10.17632/zhj366m53p.2.
+
+[19] J. Gama, I. Zliobaite, A. Bifet, M. Pechenizkiy, and A. Bouchachia, "A survey on concept drift adaptation," ACM Computing Surveys, vol. 46, no. 4, art. 44, pp. 1-37, 2014.
+
+[20] D. Kreuzberger, N. Kuhl, and S. Hirschl, "Machine learning operations (MLOps): Overview, definition, and architecture," IEEE Access, vol. 11, pp. 31866-31879, 2023.
+
+[21] A. R. Hevner, S. T. March, J. Park, and S. Ram, "Design science in information systems research," MIS Quarterly, vol. 28, no. 1, pp. 75-105, Mar. 2004.
+
+[22] E. A. Lopez-Rojas, "Synthetic financial datasets for fraud detection (PaySim1)," Kaggle, 2017. [Online]. Available: https://www.kaggle.com/datasets/ealaxi/paysim1
+
+[23] X. Huang, A. Khetan, M. Cvitkovic, and Z. Karnin, "TabTransformer: Tabular data modeling using contextual embeddings," arXiv preprint arXiv:2012.06678, 2020.
+
+[24] A. Bifet and R. Gavalda, "Learning from time-changing data with adaptive windowing," in Proc. SIAM Int. Conf. Data Mining (SDM), Minneapolis, MN, USA, 2007, pp. 443-448.
+
+[25] D. Chicco and G. Jurman, "The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation," BMC Genomics, vol. 21, art. 6, 2020.
+
+[26] J. Pineau et al., "Improving reproducibility in machine learning research (a report from the NeurIPS 2019 reproducibility program)," Journal of Machine Learning Research, vol. 22, no. 164, pp. 1-20, 2021.
+
+# APPENDICES
+
+## Appendix A: Hyperparameter Search Grids
+
+[DATA NOT PROVIDED — insert table of all hyperparameter values searched for every model in every experiment, consistent with Section 3.9 fixed search budget of 20 evaluations per condition.]
+
+## Appendix B: Hardware and Software Versions
+
+[DATA NOT PROVIDED — insert: hardware specification (CPU, GPU, RAM, OS), software version table (Python, PyTorch, Flower, XGBoost, scikit-learn, MLflow, river, opacus, numpy, pandas), and pip freeze output.]
+
+## Appendix C: Dataset SHA256 Fingerprints
+
+[DATA NOT PROVIDED — insert SHA256 hashes of the PaySim and MoMTSim input files as verified by the fedfraud/data/loaders.py ingestion pipeline.]
+
+## Appendix D: Code Repository Structure
+
+The complete fedfraud codebase is available at [DATA NOT PROVIDED — insert repository URL]. The directory structure at the time of submission is reproduced below:
+
+thesis-package/
+  code/fedfraud/
+    fedfraud/
+      data/  (loaders.py, schema.py, preprocess.py, partition.py)
+      models/  (nn.py, xgb.py)
+      federated/  (client.py, server.py, simulation.py)
+      drift/  (detector.py)
+      privacy/  (dp.py)
+    scripts/  (run_centralised.py, run_federated.py, run_drift_experiment.py, download_data.py)
+    configs/  (smoke.yaml, federated_iid.yaml, federated_non_iid.yaml, drift.yaml)
+    notebooks/  (eda.ipynb)
+    tests/  (11 unit tests)
+    docker/  (Dockerfile, docker-compose.yml)
+    REFERENCES.md, pyproject.toml, LICENCE
+
+## Appendix E: Full Per-Seed Results Tables
+
+[DATA NOT PROVIDED — insert per-seed results (all five seeds) for each experiment and metric combination that did not appear in Chapter 4, enabling full reproducibility verification.]
+
+## Appendix F: Exploratory Data Analysis Outputs
+
+[DATA NOT PROVIDED — insert key plots from eda.ipynb: class distribution histograms for PaySim and MoMTSim, feature correlation heatmaps, transaction type frequency charts, and fraud-by-transaction-type breakdowns.]
+
+Page

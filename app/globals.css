@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0a0e1a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.prose-custom h2 { @apply text-2xl font-bold text-slate-900 mt-10 mb-4; }
+.prose-custom h3 { @apply text-xl font-semibold text-slate-800 mt-8 mb-3; }
+.prose-custom p  { @apply text-slate-700 leading-relaxed mb-4; }
+.prose-custom ul { @apply list-disc pl-6 mb-4 space-y-1 text-slate-700; }
+.prose-custom ol { @apply list-decimal pl-6 mb-4 space-y-1 text-slate-700; }
+.prose-custom code { @apply bg-slate-100 text-brand-700 px-1.5 py-0.5 rounded text-sm font-mono; }
+.prose-custom a { @apply text-brand-600 underline hover:text-brand-700; }
+
+.code-block {
+  @apply bg-slate-900 text-slate-100 rounded-lg p-4 overflow-x-auto text-sm font-mono leading-relaxed;
+}
+
+::selection { background: #bfdbfe; }
